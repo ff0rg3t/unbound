@@ -8,3 +8,7 @@ Unbound.dylib
 Unbound-Patcher.ipa
 Unbound-Logo.zip
 patcher/Resources/
+
+# Python caches.
+__pycache__/
+*.py[cod]

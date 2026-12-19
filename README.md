@@ -61,6 +61,19 @@ Unbound Patcher is a separate iOS application for preparing TikTok IPAs. It read
 
 The downloaded archive is verified against the size and SHA-256 published by its source. Patcher injects the bundled Unbound dynamic library, copies the localization resources, changes the installed app's displayed name and exports a new IPA through Files. The output requires signing with your own installer. Stock iOS does not provide an API to extract a decrypted IPA from another installed application.
 
+## Desktop Patcher
+
+The desktop patcher is a PySide6 application in `desktop/`. It loads the public SkyTok catalog, lets you pick a TikTok IPA version, downloads and verifies it, injects `Unbound.dylib` and `Infinitok.bundle`, renames the app to Unbound and writes an unsigned IPA to the selected folder. The patcher verifies size and SHA-256 before patching and removes the old signature so the output can be signed with Sideloadly, AltStore, Feather or another installer.
+
+Requirements: Python 3.10+, PySide6, and generated Unbound resources (`./patcher/build.sh` creates `Unbound.dylib` and `layout/Library/Application Support/Infinitok.bundle`).
+
+```sh
+python3 -m pip install -r desktop/requirements.txt
+python3 desktop/run.py
+```
+
+Run the desktop tests with `python3 -m unittest discover -s desktop/tests -v`.
+
 ## Build
 
 The deployment target is iOS 14.0. Install [Theos](https://theos.dev/docs/installation) with an iOS 16.5 SDK and its iOS cross-compilation toolchain. On Linux the installed toolchain is detected at `~/.cache/unbound/theos`.
