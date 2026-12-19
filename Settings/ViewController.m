@@ -1,5 +1,6 @@
 
 #import "ViewController.h"
+#import "UnboundSettingsAppearance.h"
 #import "CountryTable.h"
 #import "LiveActions.h"
 #import "PlaybackSpeed.h"
@@ -325,11 +326,13 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         {
             InfinitokSettingsRow *row = [InfinitokSettingsRow new];
             row.type = InfinitokSettingsRowTypeRegionNav;
+            row.titleKey = @"section.region";
             [rows addObject:row];
         }
         {
             InfinitokSettingsRow *row = [InfinitokSettingsRow new];
             row.type = InfinitokSettingsRowTypeResetRegion;
+            row.titleKey = @"settings.region.reset";
             [rows addObject:row];
         }
         section.rows = rows;
@@ -351,6 +354,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         {
             InfinitokSettingsRow *row = [InfinitokSettingsRow new];
             row.type = InfinitokSettingsRowTypeLiveActionNav;
+            row.titleKey = @"section.live_button";
             [rows addObject:row];
         }
         section.rows = rows;
@@ -372,6 +376,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         {
             InfinitokSettingsRow *row = [InfinitokSettingsRow new];
             row.type = InfinitokSettingsRowTypePlaybackSpeedNav;
+            row.titleKey = @"section.playback_speed";
             [rows addObject:row];
         }
         {
@@ -847,8 +852,8 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
             row.type = InfinitokSettingsRowTypeText;
             row.defaultsKey = @"follower_count";
             row.textFieldTag = 2;
-            row.staticTitle = @"Follower:";
-            row.placeholder = @"Enter follower count";
+            row.titleKey = @"settings.follower_count.title";
+            row.placeholder = @"settings.follower_count.placeholder";
             [rows addObject:row];
         }
         {
@@ -856,8 +861,8 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
             row.type = InfinitokSettingsRowTypeText;
             row.defaultsKey = @"following_count";
             row.textFieldTag = 1;
-            row.staticTitle = @"Following:";
-            row.placeholder = @"Enter following count";
+            row.titleKey = @"settings.following_count.title";
+            row.placeholder = @"settings.following_count.placeholder";
             [rows addObject:row];
         }
         {
@@ -865,8 +870,8 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
             row.type = InfinitokSettingsRowTypeText;
             row.defaultsKey = @"like_count";
             row.textFieldTag = 3;
-            row.staticTitle = @"Likes:";
-            row.placeholder = @"Enter like count";
+            row.titleKey = @"settings.like_count.title";
+            row.placeholder = @"settings.like_count.placeholder";
             [rows addObject:row];
         }
         {
@@ -1008,6 +1013,8 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         {
             InfinitokSettingsRow *row = [InfinitokSettingsRow new];
             row.type = InfinitokSettingsRowTypeDeveloperLink;
+            row.staticTitle = @"Mod4";
+            row.detailKey = @"settings.developer.github";
             [rows addObject:row];
         }
         {
@@ -1080,28 +1087,13 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = [UIColor systemBackgroundColor];
-
+    UnboundSettingsStyleController(self);
     self.sections = InfinitokBuildSettingsSections();
-
     self.title = IKLocalize(@"settings.title");
 
-    if (@available(iOS 13.0, *)) {
-        UINavigationBarAppearance *appearance = [[UINavigationBarAppearance alloc] init];
-        [appearance configureWithOpaqueBackground];
-        appearance.backgroundColor = [UIColor systemBackgroundColor];
-        appearance.titleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        appearance.largeTitleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-
-        self.navigationController.navigationBar.standardAppearance = appearance;
-        self.navigationController.navigationBar.scrollEdgeAppearance = appearance;
-        self.navigationController.navigationBar.compactAppearance = appearance;
-    }
-
-    UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"chevron.left"]
-                                                                    style:UIBarButtonItemStylePlain
-                                                                   target:self
-                                                                   action:@selector(infinitokDismissSettings)];
+    UIBarButtonItem *backButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose
+                                                                               target:self
+                                                                               action:@selector(infinitokDismissSettings)];
     self.navigationItem.leftBarButtonItem = backButton;
 
     self.searchController = [[UISearchController alloc] initWithSearchResultsController:nil];
@@ -1111,11 +1103,14 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 
     self.searchController.hidesNavigationBarDuringPresentation = NO;
     self.searchController.searchBar.placeholder = IKLocalize(@"settings.search.placeholder");
+    self.searchController.searchBar.searchTextField.backgroundColor = UnboundSettingsElevated();
+    self.searchController.searchBar.searchTextField.textColor = UnboundSettingsPrimaryText();
     self.definesPresentationContext = YES;
     self.navigationItem.searchController = self.searchController;
     self.navigationItem.hidesSearchBarWhenScrolling = NO;
 
-    self.staticTable = [[UITableView alloc] initWithFrame:CGRectZero];
+    self.staticTable = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleInsetGrouped];
+    UnboundSettingsStyleTable(self.staticTable);
     self.staticTable.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:self.staticTable];
     [NSLayoutConstraint activateConstraints:@[
@@ -1126,7 +1121,6 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
     ]];
     self.staticTable.dataSource = self;
     self.staticTable.delegate = self;
-    self.staticTable.tableFooterView = [[UIView alloc] initWithFrame:CGRectZero];
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(regionSelected:)
                                                  name:@"RegionSelectedNotification"
@@ -1147,6 +1141,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 
 - (void)didDismissSearchController:(UISearchController *)searchController {
     self.filteredSections = nil;
+    self.staticTable.backgroundView = nil;
     if (self.infinitokIsDismissing) {
 
         return;
@@ -1155,19 +1150,22 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 }
 
 - (void)updateSearchResultsForSearchController:(UISearchController *)searchController {
-    NSString *query = searchController.searchBar.text;
+    NSString *query = [searchController.searchBar.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     if (query.length == 0) {
         self.filteredSections = nil;
+        self.staticTable.backgroundView = nil;
         [self.staticTable reloadData];
         return;
     }
     NSMutableArray<InfinitokSettingsSection *> *filtered = [NSMutableArray array];
     for (InfinitokSettingsSection *section in self.sections) {
         NSMutableArray<InfinitokSettingsRow *> *matchingRows = [NSMutableArray array];
+        NSString *sectionTitle = IKLocalize(section.titleKey);
         for (InfinitokSettingsRow *row in section.rows) {
             NSString *title = row.titleKey ? IKLocalize(row.titleKey) : row.staticTitle;
             NSString *detail = row.detailKey ? IKLocalize(row.detailKey) : nil;
-            if ([title localizedCaseInsensitiveContainsString:query] || [detail localizedCaseInsensitiveContainsString:query]) {
+            if ([title localizedCaseInsensitiveContainsString:query] || [detail localizedCaseInsensitiveContainsString:query] ||
+                [sectionTitle localizedCaseInsensitiveContainsString:query]) {
                 [matchingRows addObject:row];
             }
         }
@@ -1179,7 +1177,27 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         }
     }
     self.filteredSections = filtered;
+    self.staticTable.backgroundView = filtered.count == 0 ? [self emptySearchView] : nil;
     [self.staticTable reloadData];
+}
+
+- (UIView *)emptySearchView {
+    UIView *background = [UIView new];
+    UILabel *label = [UILabel new];
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    label.text = IKLocalize(@"settings.search.empty");
+    label.textColor = UnboundSettingsSecondaryText();
+    label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    label.adjustsFontForContentSizeCategory = YES;
+    label.textAlignment = NSTextAlignmentCenter;
+    label.numberOfLines = 0;
+    [background addSubview:label];
+    [NSLayoutConstraint activateConstraints:@[
+        [label.centerYAnchor constraintEqualToAnchor:background.centerYAnchor],
+        [label.leadingAnchor constraintEqualToAnchor:background.leadingAnchor constant:24],
+        [label.trailingAnchor constraintEqualToAnchor:background.trailingAnchor constant:-24]
+    ]];
+    return background;
 }
 
 #pragma mark - Row lookup
@@ -1203,8 +1221,12 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
     return IKLocalize([self currentSections][section].titleKey);
 }
 
+- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
+    UnboundSettingsStyleSectionHeading(view, [self tableView:tableView titleForHeaderInSection:section]);
+}
+
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    if (section != [self currentSections].count - 1) {
+    if (self.filteredSections || section != [self currentSections].count - 1) {
         return nil;
     }
 #ifdef INFINITOK_VERSION_STRING
@@ -1224,7 +1246,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 
     switch (row.type) {
         case InfinitokSettingsRowTypeOfflineVideoPicker: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
             cell.detailTextLabel.text = IKLocalize(row.detailKey);
             cell.detailTextLabel.numberOfLines = 0;
@@ -1232,7 +1254,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
             return cell;
         }
         case InfinitokSettingsRowTypeOpenFLEX: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleDefault, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
             cell.textLabel.textColor = self.view.tintColor;
             return cell;
@@ -1244,37 +1266,36 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
                                                Key:row.defaultsKey];
 
         case InfinitokSettingsRowTypeText:
-            return [self createTextCellWithTitle:row.staticTitle
-                                      placeholder:row.placeholder
+            return [self createTextCellWithTitle:IKLocalize(row.titleKey)
+                                      placeholder:IKLocalize(row.placeholder)
                                               tag:row.textFieldTag
                                       defaultsKey:row.defaultsKey];
 
         case InfinitokSettingsRowTypeRegionNav: {
             NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-            cell.textLabel.text = @"Regions";
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
+            cell.textLabel.text = IKLocalize(row.titleKey);
             NSDictionary *selectedRegion = [defaults dictionaryForKey:@"region"];
-            cell.detailTextLabel.text = [NSString stringWithFormat:@"%@", selectedRegion[@"area"]];
+            cell.detailTextLabel.text = selectedRegion[@"name"] ?: selectedRegion[@"area"] ?: IKLocalize(@"settings.region.default");
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
         }
 
         case InfinitokSettingsRowTypeResetRegion: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
-            cell.textLabel.text = @"Reset Region";
-            cell.textLabel.textColor = [UIColor systemRedColor];
-            cell.textLabel.textAlignment = NSTextAlignmentCenter;
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleDefault, nil);
+            cell.textLabel.text = IKLocalize(row.titleKey);
+            cell.textLabel.textColor = UnboundSettingsError();
             return cell;
         }
 
         case InfinitokSettingsRowTypeLiveActionNav: {
             NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-            cell.textLabel.text = @"Actions";
-            NSString *selectedLiveAction = [defaults valueForKey:@"live_action"];
-            NSArray *liveFuncTitles = @[@"Default", @"Infinitok Settings", @"Playback Speed"];
-            if (selectedLiveAction != nil) {
-                cell.detailTextLabel.text = [NSString stringWithFormat:@"%@", [liveFuncTitles objectAtIndex:[selectedLiveAction integerValue]]];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
+            cell.textLabel.text = IKLocalize(row.titleKey);
+            NSInteger selectedLiveAction = [defaults integerForKey:@"live_action"];
+            NSArray *liveFuncTitles = @[IKLocalize(@"settings.live_action.default"), IKLocalize(@"settings.title"), IKLocalize(@"section.playback_speed")];
+            if (selectedLiveAction >= 0 && selectedLiveAction < (NSInteger)liveFuncTitles.count) {
+                cell.detailTextLabel.text = liveFuncTitles[selectedLiveAction];
             }
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
@@ -1282,18 +1303,18 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 
         case InfinitokSettingsRowTypePlaybackSpeedNav: {
             NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-            cell.textLabel.text = @"Speeds";
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
+            cell.textLabel.text = IKLocalize(row.titleKey);
             NSString *selectedSpeed = [defaults valueForKey:@"playback_speed"];
             if (selectedSpeed != nil) {
-                cell.detailTextLabel.text = [NSString stringWithFormat:@"%@ x", selectedSpeed];
+                cell.detailTextLabel.text = [NSString stringWithFormat:@"%@×", selectedSpeed];
             }
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
         }
 
         case InfinitokSettingsRowTypeMediaVaultNav: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
             cell.detailTextLabel.text = IKLocalize(row.detailKey);
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -1301,7 +1322,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         }
 
         case InfinitokSettingsRowTypeAccentColorNav: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
             cell.detailTextLabel.text = IKLocalize(row.detailKey);
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -1310,7 +1331,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 
         case InfinitokSettingsRowTypeGhostModeNav:
         case InfinitokSettingsRowTypeAppIconNav: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
             cell.detailTextLabel.text = IKLocalize(row.detailKey);
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -1318,7 +1339,7 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         }
 
         case InfinitokSettingsRowTypeHideUIButtonMode: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
             cell.detailTextLabel.text = [self hideUIButtonModeDisplayName];
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -1326,45 +1347,41 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
         }
 
         case InfinitokSettingsRowTypeDeveloperLink: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-            cell.textLabel.text = @"Mod4";
-            cell.textLabel.textColor = [UIColor systemBlueColor];
-            cell.detailTextLabel.text = @"Github Page";
-            cell.imageView.image = [UIImage systemImageNamed:@"link"];
-            cell.detailTextLabel.textColor = [UIColor systemGrayColor];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
+            cell.textLabel.text = row.staticTitle;
+            cell.textLabel.textColor = UnboundSettingsAccent();
+            cell.detailTextLabel.text = IKLocalize(row.detailKey);
+            cell.detailTextLabel.textColor = UnboundSettingsSecondaryText();
             return cell;
         }
 
         case InfinitokSettingsRowTypeExportDebugLog: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
-            cell.textLabel.textColor = [UIColor systemBlueColor];
+            cell.textLabel.textColor = UnboundSettingsAccent();
             cell.detailTextLabel.text = IKLocalize(row.detailKey);
-            cell.imageView.image = [UIImage systemImageNamed:@"square.and.arrow.up"];
             return cell;
         }
 
         case InfinitokSettingsRowTypeAction: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
-            cell.textLabel.textColor = [row.defaultsKey isEqualToString:@"delete_all_reposts"] ? [UIColor systemRedColor] : [UIColor systemBlueColor];
+            cell.textLabel.textColor = [row.defaultsKey isEqualToString:@"delete_all_reposts"] ? UnboundSettingsError() : UnboundSettingsAccent();
             cell.detailTextLabel.text = IKLocalize(row.detailKey);
             cell.detailTextLabel.numberOfLines = 0;
             return cell;
         }
 
         case InfinitokSettingsRowTypeClearDebugLog: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleDefault, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
-            cell.textLabel.textColor = [UIColor systemRedColor];
-            cell.imageView.image = [UIImage systemImageNamed:@"trash"];
+            cell.textLabel.textColor = UnboundSettingsError();
             return cell;
         }
 
         case InfinitokSettingsRowTypeContributorsNav: {
-            UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+            UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleDefault, nil);
             cell.textLabel.text = IKLocalize(row.titleKey);
-            cell.imageView.image = [UIImage systemImageNamed:@"person.2"];
             cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
         }
@@ -1559,50 +1576,57 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 #pragma mark - Cell builders
 
 - (UITableViewCell *)createSwitchCellWithTitle:(NSString *)title Detail:(NSString *)detail Key:(NSString *)key {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+    UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, nil);
 
     UISwitch *switchView = [[UISwitch alloc] init];
-    [cell.contentView addSubview:switchView];
+    UnboundSettingsStyleSwitch(switchView);
     cell.accessoryView = switchView;
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     switchView.on = [defaults boolForKey:key];
-    switchView.accessibilityLabel = key;
+    switchView.accessibilityIdentifier = key;
+    switchView.accessibilityLabel = title;
+    cell.selectionStyle = UITableViewCellSelectionStyleNone;
     [switchView addTarget:self action:@selector(switchToggled:) forControlEvents:UIControlEventValueChanged];
 
     cell.textLabel.text = title;
     cell.detailTextLabel.numberOfLines = 0;
     cell.detailTextLabel.text = detail;
-    cell.detailTextLabel.textColor = [UIColor grayColor];
     return cell;
 }
 
 - (UITableViewCell *)createTextCellWithTitle:(NSString *)title placeholder:(NSString *)placeholder tag:(NSInteger)tag defaultsKey:(NSString *)defaultsKey {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleDefault, nil);
 
     UILabel *label = [[UILabel alloc] init];
     label.text = title;
-    label.font = [UIFont systemFontOfSize:16];
-    label.translatesAutoresizingMaskIntoConstraints = NO;
-    [cell.contentView addSubview:label];
-
+    label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    label.textColor = UnboundSettingsPrimaryText();
+    label.adjustsFontForContentSizeCategory = YES;
+    label.numberOfLines = 0;
     UITextField *textField = [[UITextField alloc] init];
     textField.placeholder = placeholder;
+    textField.accessibilityLabel = title;
+    textField.textColor = UnboundSettingsPrimaryText();
+    textField.backgroundColor = UnboundSettingsElevated();
+    textField.font = UnboundSettingsMonospacedFont();
+    textField.adjustsFontForContentSizeCategory = YES;
     textField.borderStyle = UITextBorderStyleRoundedRect;
     textField.delegate = self;
     textField.tag = tag;
     textField.returnKeyType = UIReturnKeyDone;
-    textField.translatesAutoresizingMaskIntoConstraints = NO;
-    [cell.contentView addSubview:textField];
 
+    UIStackView *fields = [[UIStackView alloc] initWithArrangedSubviews:@[label, textField]];
+    fields.axis = UILayoutConstraintAxisVertical;
+    fields.spacing = 8;
+    fields.translatesAutoresizingMaskIntoConstraints = NO;
+    cell.selectionStyle = UITableViewCellSelectionStyleNone;
+    [cell.contentView addSubview:fields];
     [NSLayoutConstraint activateConstraints:@[
-        [label.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:15],
-        [label.centerYAnchor constraintEqualToAnchor:cell.contentView.centerYAnchor],
-        [label.widthAnchor constraintEqualToConstant:100],
-
-        [textField.leadingAnchor constraintEqualToAnchor:label.trailingAnchor constant:10],
-        [textField.trailingAnchor constraintEqualToAnchor:cell.contentView.trailingAnchor constant:-15],
-        [textField.centerYAnchor constraintEqualToAnchor:cell.contentView.centerYAnchor],
-        [textField.heightAnchor constraintEqualToConstant:30]
+        [fields.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:16],
+        [fields.trailingAnchor constraintEqualToAnchor:cell.contentView.trailingAnchor constant:-16],
+        [fields.topAnchor constraintEqualToAnchor:cell.contentView.topAnchor constant:12],
+        [fields.bottomAnchor constraintEqualToAnchor:cell.contentView.bottomAnchor constant:-12],
+        [textField.heightAnchor constraintGreaterThanOrEqualToConstant:44]
     ]];
 
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
@@ -1617,7 +1641,8 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
 #pragma mark - Actions
 
 - (void)switchToggled:(UISwitch *)sender {
-    NSString *key = sender.accessibilityLabel;
+    NSString *key = sender.accessibilityIdentifier;
+    if (key.length == 0) return;
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setBool:sender.isOn forKey:key];
     [defaults synchronize];
@@ -1652,6 +1677,10 @@ static NSArray<InfinitokSettingsSection *> *InfinitokBuildSettingsSections(void)
     }
     if (completion) {
         [self dismissViewControllerAnimated:YES completion:completion];
+        return;
+    }
+    if (UIAccessibilityIsReduceMotionEnabled()) {
+        [self dismissViewControllerAnimated:NO completion:nil];
         return;
     }
     CATransition *transition = [CATransition animation];

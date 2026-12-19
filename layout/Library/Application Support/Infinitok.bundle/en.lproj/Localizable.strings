@@ -1,6 +1,6 @@
-/* Infinitok Settings — English (base language) */
+/* Unbound Settings — English (base language) */
 
-"settings.title" = "Infinitok Settings";
+"settings.title" = "Unbound Settings";
 
 "section.feed" = "Feed";
 "section.profile" = "Profile";
@@ -229,7 +229,7 @@
 "settings.open_in_browser.title" = "Always Open Safari";
 "settings.open_in_browser.detail" = "Always open links in Safari";
 "settings.debug_logging.title" = "Debug logging";
-"settings.debug_logging.detail" = "Writes Infinitok diagnostics to the device console. Off by default.";
+"settings.debug_logging.detail" = "Writes Unbound diagnostics to the device console. Off by default.";
 "settings.export_debug_log.title" = "Export Debug Log";
 "settings.export_debug_log.detail" = "Share the debug log file";
 "settings.export_debug_log.empty_title" = "No Log Yet";
@@ -245,9 +245,9 @@
 "settings.contributors.parse_error" = "Couldn't read the contributors list. Try again in a moment.";
 "settings.contributors.empty" = "No contributors found.";
 "settings.search.placeholder" = "Search settings";
-"settings.version_footer" = "Infinitok v%@";
+"settings.version_footer" = "Unbound v%@";
 "settings.app_icon.title" = "App Icon";
-"settings.app_icon.detail" = "Change Infinitok's icon";
+"settings.app_icon.detail" = "Change Unbound's icon";
 "settings.app_icon.default_name" = "Default";
 "settings.app_icon.selected" = "Selected";
 "settings.app_icon.tap_to_apply" = "Tap to apply";
@@ -312,3 +312,16 @@
 "clean_identity.music_disc.detail" = "Hide the spinning music disc and music view.";
 "clean_identity.comment_usernames.title" = "Hide comment usernames";
 "clean_identity.comment_usernames.detail" = "Hide comment names, creator names and @mentions.";
+
+/* Settings navigation and inputs */
+"settings.search.empty" = "No matching settings";
+"settings.region.reset" = "Reset region";
+"settings.region.default" = "Default";
+"settings.live_action.default" = "Default";
+"settings.developer.github" = "GitHub profile";
+"settings.follower_count.title" = "Followers";
+"settings.follower_count.placeholder" = "Enter follower count";
+"settings.following_count.title" = "Following";
+"settings.following_count.placeholder" = "Enter following count";
+"settings.like_count.title" = "Likes";
+"settings.like_count.placeholder" = "Enter like count";

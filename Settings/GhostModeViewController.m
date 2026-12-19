@@ -1,4 +1,5 @@
 #import "GhostModeViewController.h"
+#import "UnboundSettingsAppearance.h"
 #import "BHIManager.h"
 #import "Localization.h"
 
@@ -7,6 +8,8 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = IKLocalize(@"extra.ghost_mode.title");
+    UnboundSettingsStyleController(self);
+    UnboundSettingsStyleTable(self.tableView);
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
@@ -21,12 +24,16 @@
     return section == 1 ? IKLocalize(@"ghost.excluded_users") : nil;
 }
 
+- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
+    UnboundSettingsStyleSectionHeading(view, [self tableView:tableView titleForHeaderInSection:section]);
+}
+
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     return section == 1 ? IKLocalize(@"ghost.exclusions.detail") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    UITableViewCell *cell = UnboundSettingsCell(UITableViewCellStyleDefault, nil);
     if (path.section == 0) {
         static NSString * const titles[InfinitokGhostFeatureCount] = {
             [InfinitokGhostStoryViews] = @"extra.watch_stories_anonymously.title",
@@ -39,6 +46,7 @@
         };
         NSString *title = IKLocalize(titles[path.row]);
         UISwitch *toggle = [UISwitch new];
+        UnboundSettingsStyleSwitch(toggle);
         toggle.tag = path.row;
         toggle.on = [BHIManager ghostFeatureEnabled:(InfinitokGhostFeature)path.row];
         toggle.accessibilityLabel = title;
@@ -50,7 +58,6 @@
     } else if (path.row == 0) {
         cell.textLabel.text = IKLocalize(@"ghost.add_user");
         cell.textLabel.textColor = self.view.tintColor;
-        cell.imageView.image = [UIImage systemImageNamed:@"person.badge.plus"];
     } else {
         cell.textLabel.text = [BHIManager ghostExcludedUserIDs][path.row - 1];
         cell.selectionStyle = UITableViewCellSelectionStyleNone;

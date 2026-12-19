@@ -1,6 +1,6 @@
-/* Infinitok Settings — Ukrainian */
+/* Unbound Settings — Ukrainian */
 
-"settings.title" = "Налаштування Infinitok";
+"settings.title" = "Налаштування Unbound";
 
 "section.feed" = "Стрічка";
 "section.profile" = "Профіль";
@@ -229,7 +229,7 @@
 "settings.open_in_browser.title" = "Завжди відкривати в Safari";
 "settings.open_in_browser.detail" = "Завжди відкриває посилання в Safari";
 "settings.debug_logging.title" = "Журнал налагодження";
-"settings.debug_logging.detail" = "Записує діагностику Infinitok у консоль пристрою. За замовчуванням вимкнено.";
+"settings.debug_logging.detail" = "Записує діагностику Unbound у консоль пристрою. За замовчуванням вимкнено.";
 "settings.export_debug_log.title" = "Експортувати журнал налагодження";
 "settings.export_debug_log.detail" = "Поділитися файлом журналу налагодження";
 "settings.export_debug_log.empty_title" = "Журналу ще немає";
@@ -245,9 +245,9 @@
 "settings.contributors.parse_error" = "Не вдалося прочитати список авторів внесків. Спробуйте ще раз за мить.";
 "settings.contributors.empty" = "Авторів внесків не знайдено.";
 "settings.search.placeholder" = "Пошук налаштувань";
-"settings.version_footer" = "Infinitok v%@";
+"settings.version_footer" = "Unbound v%@";
 "settings.app_icon.title" = "Значок додатка";
-"settings.app_icon.detail" = "Змінити значок Infinitok";
+"settings.app_icon.detail" = "Змінити значок Unbound";
 "settings.app_icon.default_name" = "За замовчуванням";
 "settings.app_icon.selected" = "Вибрано";
 "settings.app_icon.tap_to_apply" = "Натисніть, щоб застосувати";
@@ -312,3 +312,16 @@
 "clean_identity.music_disc.detail" = "Приховує диск, що обертається, і вигляд музики.";
 "clean_identity.comment_usernames.title" = "Приховати імена в коментарях";
 "clean_identity.comment_usernames.detail" = "Приховує імена в коментарях, імена авторів і згадки @.";
+
+/* Settings navigation and inputs */
+"settings.search.empty" = "Немає відповідних налаштувань";
+"settings.region.reset" = "Скинути регіон";
+"settings.region.default" = "За замовчуванням";
+"settings.live_action.default" = "За замовчуванням";
+"settings.developer.github" = "Профіль GitHub";
+"settings.follower_count.title" = "Підписники";
+"settings.follower_count.placeholder" = "Введіть кількість підписників";
+"settings.following_count.title" = "Підписки";
+"settings.following_count.placeholder" = "Введіть кількість підписок";
+"settings.like_count.title" = "Уподобання";
+"settings.like_count.placeholder" = "Введіть кількість уподобань";

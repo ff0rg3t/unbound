@@ -1,9 +1,10 @@
 #import "CountryTable.h"
+#import "UnboundSettingsAppearance.h"
 #import "../InfinitokLog.h"
+#import "../Localization.h"
 
 @interface CountryTable () <UITableViewDelegate, UITableViewDataSource>
 
-@property (nonatomic, strong) NSArray *regionTitles;
 @property (nonatomic, strong) NSArray *regionCodes;
 @property (nonatomic, strong) UITableView *tableView;
 
@@ -16,20 +17,9 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Regions";
-    self.view.backgroundColor = [UIColor systemBackgroundColor];
-
-    if (@available(iOS 13.0, *)) {
-        UINavigationBarAppearance *appearance = [[UINavigationBarAppearance alloc] init];
-        [appearance configureWithOpaqueBackground];
-        appearance.backgroundColor = [UIColor systemBackgroundColor];
-        appearance.titleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        appearance.largeTitleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        self.navigationController.navigationBar.standardAppearance = appearance;
-        self.navigationController.navigationBar.scrollEdgeAppearance = appearance;
-        self.navigationController.navigationBar.compactAppearance = appearance;
-    }
-    self.regionTitles = @[@"Saudi Arabia 🇸🇦", @"Taiwan 🇹🇼", @"Hong Kong 🇭🇰", @"Macao 🇲🇴", @"Japan 🇯🇵", @"South Korea 🇰🇷", @"United Kingdom 🇬🇧", @"United States 🇺🇸", @"Australia 🇦🇺", @"Canada 🇨🇦", @"Argentina 🇦🇷", @"Philippines 🇵🇭", @"Laos 🇱🇦", @"Malaysia 🇲🇾", @"Thailand 🇹🇭", @"Singapore 🇸🇬", @"Indonesia 🇮🇩", @"Vietnam 🇻🇳", @"Anguilla 🇦🇮", @"Panama 🇵🇦", @"Germany 🇩🇪", @"Russia 🇷🇺", @"France 🇫🇷", @"Finland 🇫🇮", @"Italy 🇮🇹", @"Pakistan 🇵🇰", @"Denmark 🇩🇰", @"Norway 🇳🇴", @"Sudan 🇸🇩", @"Romania 🇷🇴", @"United Arab Emirates 🇦🇪", @"Egypt 🇪🇬", @"Lebanon 🇱🇧", @"Mexico 🇲🇽", @"Brazil 🇧🇷", @"Turkey 🇹🇷", @"Kuwait 🇰🇼", @"Algeria 🇩🇿"];
+    self.title = IKLocalize(@"section.region");
+    UnboundSettingsStyleController(self);
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissSelf)];
 
     self.regionCodes = @[
     @{@"area": @"Saudi Arabia 🇸🇦", @"name": @"Saudi Arabia", @"code": @"SA", @"mcc": @"420", @"mnc": @"01"},
@@ -72,8 +62,8 @@
     @{@"area": @"Algeria 🇩🇿", @"name": @"Algeria", @"code": @"DZ", @"mcc": @"603", @"mnc": @"01"}
 ];
 
-    self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
-    self.tableView.backgroundColor = [UIColor systemBackgroundColor];
+    self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleInsetGrouped];
+    UnboundSettingsStyleTable(self.tableView);
     self.tableView.translatesAutoresizingMaskIntoConstraints = NO;
     self.tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAlways;
     self.tableView.alwaysBounceVertical = YES;
@@ -91,7 +81,7 @@
 #pragma mark - UITableView DataSource
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    return self.regionTitles.count;
+    return self.regionCodes.count;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -99,11 +89,20 @@
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
 
     if (cell == nil) {
-        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:cellIdentifier];
+        cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, cellIdentifier);
     }
-    cell.backgroundColor = [UIColor systemBackgroundColor];
 
-    cell.textLabel.text = self.regionTitles[indexPath.row];
+    NSDictionary *region = self.regionCodes[indexPath.row];
+    NSDictionary *selectedRegion = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"region"];
+    BOOL isSelected = [region[@"code"] isEqualToString:selectedRegion[@"code"]];
+    cell.textLabel.text = region[@"name"];
+    cell.detailTextLabel.text = region[@"code"];
+    cell.accessoryType = isSelected ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+    if (isSelected) {
+        cell.accessibilityTraits |= UIAccessibilityTraitSelected;
+    } else {
+        cell.accessibilityTraits &= ~UIAccessibilityTraitSelected;
+    }
 
     return cell;
 }
@@ -121,8 +120,19 @@
 
     ITDebug("region", @"selected region %@", selectedRegion);
     [[NSNotificationCenter defaultCenter] postNotificationName:@"RegionSelectedNotification" object:nil];
-    [[NSClassFromString(@"AWEStoreRegionChangeManager") sharedInstance] p_showStoreRegionChangedDialog];
+    [tableView reloadData];
+    Class managerClass = NSClassFromString(@"AWEStoreRegionChangeManager");
+    if ([managerClass respondsToSelector:@selector(sharedInstance)]) {
+        id manager = [managerClass sharedInstance];
+        if ([manager respondsToSelector:@selector(p_showStoreRegionChangedDialog)]) {
+            [manager p_showStoreRegionChangedDialog];
+        }
+    }
 
+}
+
+- (void)dismissSelf {
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @end

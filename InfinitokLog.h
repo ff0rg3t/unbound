@@ -8,7 +8,7 @@ static inline os_log_t InfinitokLogHandle(void) {
     static os_log_t handle;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        handle = os_log_create("com.mod4.infinitok", "tweak");
+        handle = os_log_create("dev.unbound.tiktok", "tweak");
     });
     return handle;
 }
@@ -44,19 +44,21 @@ static inline void InfinitokWriteDebugLogFile(NSString *message) {
 
 #define ITLog(tag, fmt, ...) \
     do { \
+        if (!InfinitokDebugLoggingEnabled()) break; \
         NSString *_itMsg = [NSString stringWithFormat:(fmt), ##__VA_ARGS__]; \
-        os_log(InfinitokLogHandle(), "INFINITOK [" tag "] %{public}s", [_itMsg UTF8String]); \
+        os_log(InfinitokLogHandle(), "UNBOUND [" tag "] %{private}s", [_itMsg UTF8String]); \
         InfinitokWriteDebugLogFile([NSString stringWithFormat:@"[%s] %@", tag, _itMsg]); \
     } while (0)
 
 #define ITError(tag, fmt, ...) \
     do { \
+        if (!InfinitokDebugLoggingEnabled()) break; \
         NSString *_itMsg = [NSString stringWithFormat:(fmt), ##__VA_ARGS__]; \
-        os_log_error(InfinitokLogHandle(), "INFINITOK [" tag "] ERROR: %{public}s", [_itMsg UTF8String]); \
+        os_log_error(InfinitokLogHandle(), "UNBOUND [" tag "] ERROR: %{private}s", [_itMsg UTF8String]); \
         InfinitokWriteDebugLogFile([NSString stringWithFormat:@"[%s] ERROR: %@", tag, _itMsg]); \
     } while (0)
 
 #define ITDebug(tag, fmt, ...) \
-    do { if (InfinitokDebugLoggingEnabled()) ITLog(tag, fmt, ##__VA_ARGS__); } while (0)
+    ITLog(tag, fmt, ##__VA_ARGS__)
 
 #endif

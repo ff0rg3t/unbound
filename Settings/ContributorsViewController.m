@@ -1,4 +1,5 @@
 #import "ContributorsViewController.h"
+#import "UnboundSettingsAppearance.h"
 #import "../Localization.h"
 #import "../InfinitokLog.h"
 
@@ -69,11 +70,10 @@ static NSString *InfinitokContributorsJSONURLString(void) {
     self = [super initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:reuseIdentifier];
     if (self) {
         self.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        self.detailTextLabel.numberOfLines = 0;
-        self.detailTextLabel.textColor = [UIColor secondaryLabelColor];
+        UnboundSettingsStyleCell(self);
         self.imageView.layer.cornerRadius = 20;
         self.imageView.layer.masksToBounds = YES;
-        self.imageView.backgroundColor = [UIColor systemGray5Color];
+        self.imageView.backgroundColor = UnboundSettingsElevated();
     }
     return self;
 }
@@ -136,23 +136,12 @@ static NSString *InfinitokContributorsJSONURLString(void) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = IKLocalize(@"settings.contributors.title");
-    self.view.backgroundColor = [UIColor systemBackgroundColor];
-
-    if (@available(iOS 13.0, *)) {
-        UINavigationBarAppearance *appearance = [[UINavigationBarAppearance alloc] init];
-        [appearance configureWithOpaqueBackground];
-        appearance.backgroundColor = [UIColor systemBackgroundColor];
-        appearance.titleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        appearance.largeTitleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        self.navigationController.navigationBar.standardAppearance = appearance;
-        self.navigationController.navigationBar.scrollEdgeAppearance = appearance;
-        self.navigationController.navigationBar.compactAppearance = appearance;
-    }
+    UnboundSettingsStyleController(self);
 
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissSelf)];
 
     self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleInsetGrouped];
-    self.tableView.backgroundColor = [UIColor systemGroupedBackgroundColor];
+    UnboundSettingsStyleTable(self.tableView);
     self.tableView.translatesAutoresizingMaskIntoConstraints = NO;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -160,6 +149,7 @@ static NSString *InfinitokContributorsJSONURLString(void) {
     [self.view addSubview:self.tableView];
 
     self.spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
+    self.spinner.color = UnboundSettingsAccent();
     self.spinner.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:self.spinner];
 
@@ -167,13 +157,17 @@ static NSString *InfinitokContributorsJSONURLString(void) {
     self.errorLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.errorLabel.numberOfLines = 0;
     self.errorLabel.textAlignment = NSTextAlignmentCenter;
-    self.errorLabel.textColor = [UIColor secondaryLabelColor];
+    self.errorLabel.textColor = UnboundSettingsSecondaryText();
+    self.errorLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    self.errorLabel.adjustsFontForContentSizeCategory = YES;
     self.errorLabel.hidden = YES;
     [self.view addSubview:self.errorLabel];
 
     self.retryButton = [UIButton buttonWithType:UIButtonTypeSystem];
     [self.retryButton setTitle:IKLocalize(@"common.retry") forState:UIControlStateNormal];
     [self.retryButton addTarget:self action:@selector(loadContributors) forControlEvents:UIControlEventTouchUpInside];
+    self.retryButton.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    self.retryButton.titleLabel.adjustsFontForContentSizeCategory = YES;
     self.retryButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.retryButton.hidden = YES;
     [self.view addSubview:self.retryButton];
@@ -308,6 +302,10 @@ static NSString *InfinitokContributorsJSONURLString(void) {
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
     return self.sections[section][@"title"];
+}
+
+- (void)tableView:(UITableView *)tableView willDisplayHeaderView:(UIView *)view forSection:(NSInteger)section {
+    UnboundSettingsStyleSectionHeading(view, [self tableView:tableView titleForHeaderInSection:section]);
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {

@@ -1,4 +1,5 @@
 #import "AppIconViewController.h"
+#import "UnboundSettingsAppearance.h"
 #import "../Localization.h"
 #import "../InfinitokLog.h"
 
@@ -25,20 +26,11 @@ static NSString *const kInfinitokSelectedIconDefaultsKey = @"infinitok_selected_
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = IKLocalize(@"settings.app_icon.title");
-    self.view.backgroundColor = [UIColor systemBackgroundColor];
-
-    if (@available(iOS 13.0, *)) {
-        UINavigationBarAppearance *appearance = [[UINavigationBarAppearance alloc] init];
-        [appearance configureWithOpaqueBackground];
-        appearance.backgroundColor = [UIColor systemBackgroundColor];
-        appearance.titleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        appearance.largeTitleTextAttributes = @{NSForegroundColorAttributeName: [UIColor labelColor]};
-        self.navigationController.navigationBar.standardAppearance = appearance;
-        self.navigationController.navigationBar.scrollEdgeAppearance = appearance;
-        self.navigationController.navigationBar.compactAppearance = appearance;
-    }
+    UnboundSettingsStyleController(self);
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(dismissSelf)];
 
     self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleInsetGrouped];
+    UnboundSettingsStyleTable(self.tableView);
     self.tableView.translatesAutoresizingMaskIntoConstraints = NO;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -195,7 +187,7 @@ static NSString *const kInfinitokSelectedIconDefaultsKey = @"infinitok_selected_
     static NSString *cellIdentifier = @"AppIconCell";
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
     if (!cell) {
-        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:cellIdentifier];
+        cell = UnboundSettingsCell(UITableViewCellStyleSubtitle, cellIdentifier);
     }
 
     InfinitokIconEntry *icon = self.icons[indexPath.row];
@@ -203,8 +195,13 @@ static NSString *const kInfinitokSelectedIconDefaultsKey = @"infinitok_selected_
 
     cell.textLabel.text = icon.displayName;
     cell.detailTextLabel.text = isSelected ? IKLocalize(@"settings.app_icon.selected") : IKLocalize(@"settings.app_icon.tap_to_apply");
-    cell.detailTextLabel.textColor = isSelected ? [UIColor systemBlueColor] : [UIColor secondaryLabelColor];
+    cell.detailTextLabel.textColor = isSelected ? UnboundSettingsAccent() : UnboundSettingsSecondaryText();
     cell.accessoryType = isSelected ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+    if (isSelected) {
+        cell.accessibilityTraits |= UIAccessibilityTraitSelected;
+    } else {
+        cell.accessibilityTraits &= ~UIAccessibilityTraitSelected;
+    }
 
     UIImage *preview = [self previewImageForIcon:icon];
     if (preview) {
@@ -212,7 +209,7 @@ static NSString *const kInfinitokSelectedIconDefaultsKey = @"infinitok_selected_
         UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
         UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:targetSize format:format];
         UIImage *resized = [renderer imageWithActions:^(UIGraphicsImageRendererContext * _Nonnull context) {
-            UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, targetSize.width, targetSize.height) cornerRadius:9];
+            UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, targetSize.width, targetSize.height) cornerRadius:8];
             [path addClip];
             [preview drawInRect:CGRectMake(0, 0, targetSize.width, targetSize.height)];
         }];
@@ -227,6 +224,10 @@ static NSString *const kInfinitokSelectedIconDefaultsKey = @"infinitok_selected_
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     [self applyIcon:self.icons[indexPath.row]];
+}
+
+- (void)dismissSelf {
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @end

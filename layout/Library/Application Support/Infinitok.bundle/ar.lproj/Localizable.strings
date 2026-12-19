@@ -1,6 +1,6 @@
-/* Infinitok Settings — العربية */
+/* Unbound Settings — العربية */
 
-"settings.title" = "إعدادات Infinitok";
+"settings.title" = "إعدادات Unbound";
 
 "section.feed" = "الخلاصة";
 "section.profile" = "الملف الشخصي";
@@ -229,7 +229,7 @@
 "settings.open_in_browser.title" = "فتح الروابط في سفاري دائمًا";
 "settings.open_in_browser.detail" = "فتح الروابط دائمًا في متصفح سفاري";
 "settings.debug_logging.title" = "سجلات التصحيح";
-"settings.debug_logging.detail" = "يكتب تشخيصات Infinitok إلى سجل الجهاز. معطّل افتراضيًا.";
+"settings.debug_logging.detail" = "يكتب تشخيصات Unbound إلى سجل الجهاز. معطّل افتراضيًا.";
 "settings.export_debug_log.title" = "تصدير سجل التصحيح";
 "settings.export_debug_log.detail" = "مشاركة ملف سجل التصحيح";
 "settings.export_debug_log.empty_title" = "لا يوجد سجل بعد";
@@ -245,9 +245,9 @@
 "settings.contributors.parse_error" = "تعذّرت قراءة قائمة المساهمين. حاول مرة أخرى بعد قليل.";
 "settings.contributors.empty" = "لا يوجد مساهمون.";
 "settings.search.placeholder" = "البحث في الإعدادات";
-"settings.version_footer" = "Infinitok الإصدار %@";
+"settings.version_footer" = "Unbound الإصدار %@";
 "settings.app_icon.title" = "أيقونة التطبيق";
-"settings.app_icon.detail" = "تغيير أيقونة Infinitok";
+"settings.app_icon.detail" = "تغيير أيقونة Unbound";
 "settings.app_icon.default_name" = "الافتراضية";
 "settings.app_icon.selected" = "محددة";
 "settings.app_icon.tap_to_apply" = "اضغط للتطبيق";
@@ -312,3 +312,16 @@
 "clean_identity.music_disc.detail" = "إخفاء قرص الموسيقى وواجهة الموسيقى.";
 "clean_identity.comment_usernames.title" = "إخفاء أسماء المعلقين";
 "clean_identity.comment_usernames.detail" = "إخفاء أسماء المعلقين والمنشئين والإشارات.";
+
+/* Settings navigation and inputs */
+"settings.search.empty" = "لا توجد إعدادات مطابقة";
+"settings.region.reset" = "إعادة تعيين المنطقة";
+"settings.region.default" = "الافتراضي";
+"settings.live_action.default" = "الافتراضي";
+"settings.developer.github" = "الملف الشخصي على GitHub";
+"settings.follower_count.title" = "المتابعون";
+"settings.follower_count.placeholder" = "أدخل عدد المتابعين";
+"settings.following_count.title" = "المتابَعون";
+"settings.following_count.placeholder" = "أدخل عدد الحسابات التي تتابعها";
+"settings.like_count.title" = "الإعجابات";
+"settings.like_count.placeholder" = "أدخل عدد الإعجابات";

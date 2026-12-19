@@ -1,9 +1,10 @@
-Package: com.mod4.infinitok
-Name: Infinitok
+Package: dev.unbound.tiktok
+Name: Unbound
 Version: 1.1.0
 Architecture: iphoneos-arm
-Description: A TikTok tweak
-Maintainer: mod4
-Author: mod4
+Description: TikTok customization based on Infinitok
+Maintainer: Unbound contributors
+Author: mod4 and Unbound contributors
 Section: Tweaks
-Depends: mobilesubstrate
+Depends: mobilesubstrate, firmware (>= 14.0)
+Conflicts: com.mod4.infinitok

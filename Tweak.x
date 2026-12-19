@@ -1,6 +1,7 @@
 #import "TikTokHeaders.h"
 #import "InfinitokLog.h"
 #import "Localization.h"
+#import "Settings/UnboundSettingsAppearance.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <QuartzCore/QuartzCore.h>
@@ -90,12 +91,14 @@ static AWENewFeedTableViewController *InfinitokFindFeedController(UIViewControll
 }
 
 static void InfinitokPresentFromRight(UIViewController *presenter, UIViewController *toPresent) {
-    CATransition *transition = [CATransition animation];
-    transition.duration = 0.3;
-    transition.type = kCATransitionPush;
-    transition.subtype = kCATransitionFromRight;
-    transition.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-    [presenter.view.window.layer addAnimation:transition forKey:kCATransition];
+    if (!UIAccessibilityIsReduceMotionEnabled()) {
+        CATransition *transition = [CATransition animation];
+        transition.duration = 0.3;
+        transition.type = kCATransitionPush;
+        transition.subtype = kCATransitionFromRight;
+        transition.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+        [presenter.view.window.layer addAnimation:transition forKey:kCATransition];
+    }
     toPresent.modalPresentationStyle = UIModalPresentationFullScreen;
     [presenter presentViewController:toPresent animated:false completion:nil];
 }
@@ -133,7 +136,7 @@ static void showConfirmationWithCancel(void (^okHandler)(void), void (^cancelHan
         sInfinitokAlertWindow = w;
         [w makeKeyAndVisible];
         void (^done)(void) = ^{ sInfinitokAlertWindow.hidden = YES; sInfinitokAlertWindow = nil; };
-        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Infinitok" message:@"Are you sure?" preferredStyle:UIAlertControllerStyleAlert];
+        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Unbound" message:@"Are you sure?" preferredStyle:UIAlertControllerStyleAlert];
         [a addAction:[UIAlertAction actionWithTitle:@"No" style:UIAlertActionStyleCancel handler:^(UIAlertAction *x) {
             done(); if (cancelHandler) cancelHandler();
         }]];
@@ -161,7 +164,7 @@ static BOOL InfinitokAskSync(NSString *msg) {
     w.backgroundColor = [UIColor clearColor];
     [w makeKeyAndVisible];
     __block int decision = 0;
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Infinitok" message:msg preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Unbound" message:msg preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"No" style:UIAlertActionStyleCancel handler:^(UIAlertAction *x) { decision = 2; }]];
     [a addAction:[UIAlertAction actionWithTitle:@"Yes" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { decision = 1; }]];
     [w.rootViewController presentViewController:a animated:YES completion:nil];
@@ -229,7 +232,9 @@ static IMP InfinitokReplaceInstance(Class cls, SEL sel, id block);
 @implementation InfinitokVaultViewController
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Media Vault";
+    self.title = IKLocalize(@"extra.media_vault.title");
+    UnboundSettingsStyleController(self);
+    UnboundSettingsStyleTable(self.tableView);
     [self.tableView registerClass:[UITableViewCell class] forCellReuseIdentifier:@"cell"];
     [self reloadItems];
 }
@@ -250,6 +255,7 @@ static IMP InfinitokReplaceInstance(Class cls, SEL sel, id block);
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"cell" forIndexPath:indexPath];
+    UnboundSettingsStyleCell(cell);
     cell.textLabel.text = self.items[indexPath.row];
     return cell;
 }
@@ -505,7 +511,7 @@ static void InfinitokAddStoryDownloadButton(UIViewController *controller) {
         NSString *fileExtension = nil;
         NSURL *downloadableURL = InfinitokStoryDownloadURL(strongController, &fileExtension);
         if (!downloadableURL) {
-            [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"No story download URL found." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+            [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"No story download URL found." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
             return;
         }
 
@@ -714,6 +720,8 @@ static BOOL InfinitokViewBelongsToOwnSettingsUI(UIView *view) {
                 [className isEqualToString:@"PlaybackSpeed"] ||
                 [className isEqualToString:@"ContributorsViewController"] ||
                 [className isEqualToString:@"AppIconViewController"] ||
+                [className isEqualToString:@"GhostModeViewController"] ||
+                [className isEqualToString:@"InfinitokVaultViewController"] ||
                 [className isEqualToString:@"SecurityViewController"]) {
                 return YES;
             }
@@ -1313,7 +1321,7 @@ static void InfinitokFetchTranslation(NSString *originalText, void (^completion)
     }
 
     if (!%c(TTKSettingsBaseCellPlugin) || !%c(AWESettingItemModel)) {
-        ITError("boot", @"cannot add Infinitok settings row: TTKSettingsBaseCellPlugin=%@ AWESettingItemModel=%@",
+        ITError("boot", @"cannot add Unbound settings row: TTKSettingsBaseCellPlugin=%@ AWESettingItemModel=%@",
                  %c(TTKSettingsBaseCellPlugin) ? @"OK" : @"MISSING", %c(AWESettingItemModel) ? @"OK" : @"MISSING");
         return;
     }
@@ -1321,16 +1329,16 @@ static void InfinitokFetchTranslation(NSString *originalText, void (^completion)
     TTKSettingsBaseCellPlugin *InfinitokSettingsPluginCell = [[%c(TTKSettingsBaseCellPlugin) alloc] initWithPluginContext:self.context];
 
     AWESettingItemModel *InfinitokSettingsItemModel = [[%c(AWESettingItemModel) alloc] initWithIdentifier:@"infinitok_settings"];
-    [InfinitokSettingsItemModel setTitle:@"Infinitok settings"];
-    [InfinitokSettingsItemModel setDetail:@"Infinitok settings"];
-    UIImage *grayGearIcon = [[UIImage systemImageNamed:@"infinity"] imageWithTintColor:[UIColor systemGrayColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
+    [InfinitokSettingsItemModel setTitle:IKLocalize(@"settings.title")];
+    [InfinitokSettingsItemModel setDetail:@""];
+    UIImage *grayGearIcon = [[UIImage systemImageNamed:@"slider.horizontal.3"] imageWithTintColor:[UIColor systemGrayColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
     [InfinitokSettingsItemModel setIconImage:grayGearIcon];
     [InfinitokSettingsItemModel setType:99];
 
     [InfinitokSettingsPluginCell setItemModel:InfinitokSettingsItemModel];
 
     [self insertModel:InfinitokSettingsPluginCell atIndex:0 animated:false];
-    ITLog("boot", @"inserted Infinitok settings row into section %@", self.sectionIdentifier);
+    ITLog("boot", @"inserted Unbound settings row into section %@", self.sectionIdentifier);
 }
 %end
 
@@ -1353,7 +1361,7 @@ static const void *InfinitokTabBarGestureMarkerKey(void) {
     if (recognizer.state != UIGestureRecognizerStateBegan) {
         return;
     }
-    ITLog("boot", @"Infinitok Settings opened via tab bar long-press fallback");
+    ITLog("boot", @"Unbound Settings opened via tab bar long-press fallback");
     UINavigationController *InfinitokSettings = [[UINavigationController alloc] initWithRootViewController:[[ViewController alloc] init]];
     InfinitokPresentFromRight(topMostController(), InfinitokSettings);
 }
@@ -3370,7 +3378,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         pasteboard.string = [downloadableURL absoluteString];
     } else {
-        [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"Could Not Copy Music." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+        [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"Could Not Copy Music." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
     }
 }
 %new - (void)copyVideo:(AWEAwemeBaseViewController *)rootVC {
@@ -3379,7 +3387,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         pasteboard.string = [downloadableURL absoluteString];
     } else {
-        [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+        [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
     }
 }
 %new - (void)copyDecription:(AWEAwemeBaseViewController *)rootVC {
@@ -3388,7 +3396,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         pasteboard.string = video_description;
     } else {
-        [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+        [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
     }
 }
 %new - (void) downloadButtonHandler:(UIButton *)sender {
@@ -3571,7 +3579,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
     if (error) {
         [self.hud dismiss];
         if (error.code != 999) {
-            [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+            [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
         }
     }
 }
@@ -3605,7 +3613,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
     if (error) {
         [self.hud dismiss];
         if (error.code != 999) {
-            [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+            [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
         }
     }
 }
@@ -3743,7 +3751,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         pasteboard.string = [downloadableURL absoluteString];
     } else {
-        [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+        [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
     }
 }
 %new - (void)copyVideo:(AWEAwemeBaseViewController *)rootVC {
@@ -3752,7 +3760,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         pasteboard.string = [downloadableURL absoluteString];
     } else {
-        [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+        [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
     }
 }
 %new - (void)copyDecription:(AWEAwemeBaseViewController *)rootVC {
@@ -3761,7 +3769,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         pasteboard.string = video_description;
     } else {
-        [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+        [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"The video dosen't have music to download." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
     }
 }
 %new - (void)showPostStats:(AWEAwemeBaseViewController *)rootVC {
@@ -3963,7 +3971,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
     if (error) {
         [self.hud dismiss];
         if (error.code != 999) {
-            [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+            [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
         }
     }
 }
@@ -3996,7 +4004,7 @@ static UIMenu *InfinitokPhotoDownloadMenu(AWEAwemeBaseViewController *rootVC, id
     if (error) {
         [self.hud dismiss];
         if (error.code != 999) {
-            [%c(AWEUIAlertView) showAlertWithTitle:@"Infinitok" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
+            [%c(AWEUIAlertView) showAlertWithTitle:@"Unbound" description:@"Download failed. Please try again." image:nil actionButtonTitle:@"OK" cancelButtonTitle:nil actionBlock:nil cancelBlock:nil];
         }
     }
 }
@@ -5676,7 +5684,7 @@ static void InfinitokRegisterSavedFont(void) {
     if (!src) return;
     NSString *ext = src.pathExtension.lowercaseString;
     if (![@[@"ttf", @"otf", @"ttc"] containsObject:ext]) {
-        InfinitokAlert(self.presenter, @"Infinitok", @"Only .ttf, .otf and .ttc fonts are supported.");
+        InfinitokAlert(self.presenter, @"Unbound", @"Only .ttf, .otf and .ttc fonts are supported.");
         return;
     }
     NSString *dest = [InfinitokFontDir() stringByAppendingPathComponent:[@"custom." stringByAppendingString:ext]];
@@ -5686,14 +5694,14 @@ static void InfinitokRegisterSavedFont(void) {
     BOOL scoped = [src startAccessingSecurityScopedResource];
     [fm copyItemAtURL:src toURL:[NSURL fileURLWithPath:dest] error:&e];
     if (scoped) [src stopAccessingSecurityScopedResource];
-    if (e) { InfinitokAlert(self.presenter, @"Infinitok", e.localizedDescription); return; }
+    if (e) { InfinitokAlert(self.presenter, @"Unbound", e.localizedDescription); return; }
     NSArray *descs = CFBridgingRelease(CTFontManagerCreateFontDescriptorsFromURL((__bridge CFURLRef)[NSURL fileURLWithPath:dest]));
-    if (!descs.count) { [fm removeItemAtPath:dest error:nil]; InfinitokAlert(self.presenter, @"Infinitok", @"That file is not a valid font."); return; }
+    if (!descs.count) { [fm removeItemAtPath:dest error:nil]; InfinitokAlert(self.presenter, @"Unbound", @"That file is not a valid font."); return; }
     NSString *ps = CFBridgingRelease(CTFontDescriptorCopyAttribute((__bridge CTFontDescriptorRef)descs.firstObject, kCTFontNameAttribute));
     [[NSUserDefaults standardUserDefaults] setObject:ps forKey:@"custom_font_name"];
     [[NSUserDefaults standardUserDefaults] setObject:dest.lastPathComponent forKey:@"custom_font_file"];
     ITLog("fonts", @"imported font %@ (%@)", ps, dest.lastPathComponent);
-    InfinitokAlert(self.presenter, @"Infinitok", [NSString stringWithFormat:@"Font \"%@\" imported. Fully close and reopen TikTok to apply it.", ps]);
+    InfinitokAlert(self.presenter, @"Unbound", [NSString stringWithFormat:@"Font \"%@\" imported. Fully close and reopen TikTok to apply it.", ps]);
 }
 @end
 static InfinitokFontPicker *sInfinitokFontPicker;
@@ -5706,7 +5714,7 @@ static UIAlertController *sRepostProgress;
 static void InfinitokRepostFinish(NSString *msg) {
     sRepostRunning = NO;
     dispatch_async(dispatch_get_main_queue(), ^{
-        void (^show)(void) = ^{ InfinitokAlert(sRepostPresenter, @"Infinitok", msg); };
+        void (^show)(void) = ^{ InfinitokAlert(sRepostPresenter, @"Unbound", msg); };
         if (sRepostProgress) { [sRepostProgress dismissViewControllerAnimated:YES completion:show]; sRepostProgress = nil; } else show();
     });
     ITLog("repost-clean", @"finished: %@", msg);
@@ -5812,7 +5820,7 @@ void InfinitokPerformSettingsAction(NSString *action, UIViewController *presente
         NSString *file = [d stringForKey:@"custom_font_file"];
         if (file) [[NSFileManager defaultManager] removeItemAtPath:[InfinitokFontDir() stringByAppendingPathComponent:file] error:nil];
         [d removeObjectForKey:@"custom_font_name"]; [d removeObjectForKey:@"custom_font_file"];
-        InfinitokAlert(presenter, @"Infinitok", @"Font reset. Fully close and reopen TikTok to apply.");
+        InfinitokAlert(presenter, @"Unbound", @"Font reset. Fully close and reopen TikTok to apply.");
     } else if ([action isEqualToString:@"delete_all_reposts"]) {
         InfinitokStartDeleteAllReposts(presenter);
     }
@@ -6456,7 +6464,7 @@ static void InfinitokInstallPortFeatures(void) {
         @"/var/cache/apt", @"/var/lib/apt", @"/var/lib/cydia", @"/var/log/syslog",
         @"/var/tmp/cydia.log"
     ];
-    ITLog("boot", @"Infinitok loaded into %@ (debug logging %@)", [[NSBundle mainBundle] bundleIdentifier],
+    ITLog("boot", @"Unbound loaded into %@ (debug logging %@)", [[NSBundle mainBundle] bundleIdentifier],
           InfinitokDebugLoggingEnabled() ? @"on" : @"off");
 
     InfinitokLogClassExists("repost", @[@"TTKRepostButtonView", @"TTKPlayInteractionUpvoteManager", @"TTKLiveRepostButtonView",

@@ -2,3 +2,9 @@
 .vscode/
 packages/
 .DS_Store
+
+# Generated standalone releases and app resources.
+Unbound.dylib
+Unbound-Patcher.ipa
+Unbound-Logo.zip
+patcher/Resources/

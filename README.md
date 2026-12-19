@@ -1,5 +1,8 @@
-# Infinitok
-A TikTok tweak (Theos, iOS)
+# Unbound
+
+An iOS TikTok tweak forked from [Infinitok](https://github.com/SideloadLabs/Infinitok-public), built with Theos.
+
+The first Unbound version keeps the existing feature set and introduces its own settings appearance, package identity and localization. The feature inventory below describes inherited functionality. Availability depends on the installed TikTok version and iOS environment.
 
 ## Features
 
@@ -37,10 +40,10 @@ Hide video usernames, all avatars, the music disc and comment usernames/@mention
 Choose how many videos TikTok's offline list downloads (opens TikTok's own picker)
 
 ### Other
-Like Confirmation, Follow Confirmation, Confirm Repost, Confirm Add To Favorites, Confirm Sending Comment, Always Open Safari, Always Upload HD, Region Changing, Disable Sensitive Content, Disable Warnings, Share Sheet For Custom Save Location, App Lock, Lock Chats, Fast Logout, Auto Clear History, OLED Mode, Custom Accent Color, Enable Liquid Glass UI (with separate toggles for buttons/menus, toasts/notices, and modals/sheets), Liquid Glass Tab Bar (iOS 26+ only, verified against TikTok 48.1.0), Open FLEX (shown only when FLEX is present), Remove Logged-In Account Limit, Disable Phone Binding Popup, Live Button Action (default / Infinitok settings / playback speed), Custom Font (import/reset a .ttf/.otf/.ttc), Alternate App Icons, Settings Search, Debug Logging & Export/Clear Debug Log, Contributors screen
+Like Confirmation, Follow Confirmation, Confirm Repost, Confirm Add To Favorites, Confirm Sending Comment, Always Open Safari, Always Upload HD, Region Changing, Disable Sensitive Content, Disable Warnings, Share Sheet For Custom Save Location, App Lock, Lock Chats, Fast Logout, Auto Clear History, OLED Mode, Custom Accent Color, Enable Liquid Glass UI (with separate toggles for buttons/menus, toasts/notices, and modals/sheets), Liquid Glass Tab Bar (iOS 26+ only, verified against TikTok 48.1.0), Open FLEX (shown only when FLEX is present), Remove Logged-In Account Limit, Disable Phone Binding Popup, Live Button Action (default / Unbound settings / playback speed), Custom Font (import/reset a .ttf/.otf/.ttc), Alternate App Icons, Settings Search, Debug Logging & Export/Clear Debug Log, Contributors screen
 
 ## Settings
-Full-screen with a back button and animated open/close. The "Infinitok settings" row inserted into TikTok's own Settings list uses a grey icon.
+Open Unbound from TikTok’s Settings using the sliders icon. If the row is unavailable, long-press the tab bar. Settings use compact native lists, search, and the Unbound graphite palette. The existing preference keys and resource bundle path are retained for continuity with Infinitok data.
 
 ## Credits
 - [Mod4](https://github.com/M0d-4)
@@ -50,11 +53,26 @@ Full-screen with a back button and animated open/close. The "Infinitok settings"
 - [BandarHL](https://github.com/BandarHL)
 
 ## Localization
-English, Arabic and Turkish.
+English, Russian, Arabic, Turkish and Ukrainian settings.
 
-## CI: Build & Inject
-`.github/workflows/build-and-inject.yml`, manually triggered. Inputs:
-- `ipa_url` — a decrypted TikTok `.ipa` you own. Leave empty to just build the `.deb`.
-- `upload_to_filebin` — uploads the built `.ipa` to filebin.net.
-- `create_release` — publishes a GitHub Release with the download link.
-- `patch_sideload` — patches the `.ipa` with [ipapatch](https://github.com/asdfzxcvbn/ipapatch) (zxPluginsInject) for sideloading.
+## Unbound Patcher
+
+Unbound Patcher is a separate iOS application for preparing TikTok IPAs. It reads the public SkyTok release catalog at https://skytok.site/releases.json, shows TikTok IPA versions and downloads the selected original IPA directly to the phone. The catalog belongs to SkyTok; this project is independent and uses it as a third-party source. You can also import a decrypted IPA from Files.
+
+The downloaded archive is verified against the size and SHA-256 published by its source. Patcher injects the bundled Unbound dynamic library, copies the localization resources, changes the installed app's displayed name and exports a new IPA through Files. The output requires signing with your own installer. Stock iOS does not provide an API to extract a decrypted IPA from another installed application.
+
+## Build
+
+The deployment target is iOS 14.0. Install [Theos](https://theos.dev/docs/installation) with an iOS 16.5 SDK and its iOS cross-compilation toolchain. On Linux the installed toolchain is detected at `~/.cache/unbound/theos`.
+
+```sh
+./patcher/build.sh
+```
+
+The build produces `Unbound.dylib` and `Unbound-Patcher.ipa` in the repository root. The Patcher bundles the same arm64 dylib and resources. The tweak uses the internal Logos Objective-C hook generator and does not link to an external Substrate library. The Patcher contains MiniZip from zlib under its original license. The GPL-3.0 source and upstream credits are retained.
+
+The manually triggered workflow at `.github/workflows/build-and-inject.yml` builds the same artifacts; IPA modification happens in the Patcher on the phone.
+
+## Privacy and diagnostics
+
+Debug logging is controlled by Unbound’s debug-logging switch. Feature-specific requests retain their upstream behavior. HD download can contact TikWM and comment translation can contact Google Translate when invoked.

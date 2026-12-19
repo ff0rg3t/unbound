@@ -1,6 +1,6 @@
-/* Infinitok Settings — Türkçe */
+/* Unbound Settings — Türkçe */
 
-"settings.title" = "Infinitok Ayarları";
+"settings.title" = "Unbound Ayarları";
 
 "section.feed" = "Akış";
 "section.profile" = "Profil";
@@ -229,7 +229,7 @@
 "settings.open_in_browser.title" = "Her Zaman Safari'de Aç";
 "settings.open_in_browser.detail" = "Bağlantıları her zaman Safari'de aç";
 "settings.debug_logging.title" = "Hata Ayıklama Günlüğü";
-"settings.debug_logging.detail" = "Infinitok tanılama verilerini cihaz konsoluna yazar. Varsayılan olarak kapalıdır.";
+"settings.debug_logging.detail" = "Unbound tanılama verilerini cihaz konsoluna yazar. Varsayılan olarak kapalıdır.";
 "settings.export_debug_log.title" = "Hata Ayıklama Günlüğünü Dışa Aktar";
 "settings.export_debug_log.detail" = "Hata ayıklama günlüğü dosyasını paylaş";
 "settings.export_debug_log.empty_title" = "Henüz Günlük Yok";
@@ -245,9 +245,9 @@
 "settings.contributors.parse_error" = "Katkıda bulunanlar listesi okunamadı. Birazdan tekrar deneyin.";
 "settings.contributors.empty" = "Katkıda bulunan bulunamadı.";
 "settings.search.placeholder" = "Ayarlarda ara";
-"settings.version_footer" = "Infinitok v%@";
+"settings.version_footer" = "Unbound v%@";
 "settings.app_icon.title" = "Uygulama Simgesi";
-"settings.app_icon.detail" = "Infinitok'un simgesini değiştir";
+"settings.app_icon.detail" = "Unbound'un simgesini değiştir";
 "settings.app_icon.default_name" = "Varsayılan";
 "settings.app_icon.selected" = "Seçildi";
 "settings.app_icon.tap_to_apply" = "Uygulamak için dokun";
@@ -312,3 +312,16 @@
 "clean_identity.music_disc.detail" = "Dönen müzik simgesini ve müzik görünümünü gizler.";
 "clean_identity.comment_usernames.title" = "Yorum kullanıcı adlarını gizle";
 "clean_identity.comment_usernames.detail" = "Yorum adlarını, içerik üreticisi adlarını ve @etiketleri gizler.";
+
+/* Settings navigation and inputs */
+"settings.search.empty" = "Eşleşen ayar yok";
+"settings.region.reset" = "Bölgeyi sıfırla";
+"settings.region.default" = "Varsayılan";
+"settings.live_action.default" = "Varsayılan";
+"settings.developer.github" = "GitHub profili";
+"settings.follower_count.title" = "Takipçiler";
+"settings.follower_count.placeholder" = "Takipçi sayısını girin";
+"settings.following_count.title" = "Takip edilenler";
+"settings.following_count.placeholder" = "Takip edilen hesap sayısını girin";
+"settings.like_count.title" = "Beğeniler";
+"settings.like_count.placeholder" = "Beğeni sayısını girin";
